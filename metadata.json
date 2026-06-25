@@ -1,0 +1,6 @@
+{
+  "name": "CodeForge AI",
+  "description": "Multi-agent software engineering assistant for code reviews, debugging, security audits, and test generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

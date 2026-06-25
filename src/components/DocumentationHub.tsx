@@ -1,0 +1,225 @@
+import React, { useState } from "react";
+import { FileText, Check, Copy, HelpCircle, CornerDownRight, Table, Terminal, ChevronRight } from "lucide-react";
+import { FunctionDoc } from "../types";
+
+interface DocumentationHubProps {
+  readme: string;
+  jsdoc?: string;
+  functions: FunctionDoc[];
+}
+
+export default function DocumentationHub({ readme, jsdoc, functions }: DocumentationHubProps) {
+  const [activeTab, setActiveTab] = useState<"readme" | "jsdoc" | "functions">("readme");
+  const [copied, setCopied] = useState(false);
+  const [copiedJsdoc, setCopiedJsdoc] = useState(false);
+
+  const handleCopyReadme = () => {
+    navigator.clipboard.writeText(readme);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyJsdoc = () => {
+    if (jsdoc) {
+      navigator.clipboard.writeText(jsdoc);
+      setCopiedJsdoc(true);
+      setTimeout(() => setCopiedJsdoc(false), 2000);
+    }
+  };
+
+  return (
+    <div id="documentation-hub" className="space-y-6">
+      {/* Navigation tabs */}
+      <div className="card-3d p-2.5 flex items-center justify-between">
+        <div className="flex space-x-1.5 flex-wrap gap-y-1.5">
+          <button
+            onClick={() => setActiveTab("readme")}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold font-mono tracking-wide transition-all ${
+              activeTab === "readme"
+                ? "bg-indigo-600 text-white shadow shadow-indigo-900/45"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+            }`}
+          >
+            README.md Template
+          </button>
+          <button
+            onClick={() => setActiveTab("jsdoc")}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold font-mono tracking-wide transition-all ${
+              activeTab === "jsdoc"
+                ? "bg-indigo-600 text-white shadow shadow-indigo-900/45"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+            }`}
+          >
+            JSDoc Comments
+          </button>
+          <button
+            onClick={() => setActiveTab("functions")}
+            className={`px-4 py-1.5 rounded-lg text-xs font-bold font-mono tracking-wide transition-all ${
+              activeTab === "functions"
+                ? "bg-indigo-600 text-white shadow shadow-indigo-900/45"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+            }`}
+          >
+            Functions API Index ({functions?.length || 0})
+          </button>
+        </div>
+
+        {activeTab === "readme" && (
+          <button
+            onClick={handleCopyReadme}
+            className="button-3d-secondary text-slate-200 transition-all px-4 py-1.5 rounded-lg text-xs font-mono shrink-0"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-400 mr-2" />
+                <span className="text-emerald-400">Copied README</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 mr-2" />
+                <span>Copy README</span>
+              </>
+            )}
+          </button>
+        )}
+
+        {activeTab === "jsdoc" && (
+          <button
+            onClick={handleCopyJsdoc}
+            className="button-3d-secondary text-slate-200 transition-all px-4 py-1.5 rounded-lg text-xs font-mono shrink-0"
+          >
+            {copiedJsdoc ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-400 mr-2" />
+                <span className="text-emerald-400">Copied JSDoc</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 mr-2" />
+                <span>Copy JSDoc</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
+      {/* Main Hub Body */}
+      {activeTab === "readme" && (
+        <div className="card-3d overflow-hidden">
+          <div className="bg-slate-900/90 px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-slate-400 font-mono text-[10px]">
+            <span>REPOSITORY DOCUMENTATION GUIDE</span>
+            <span>MARKDOWN PREVIEW</span>
+          </div>
+          <div className="p-6 overflow-y-auto max-h-[500px] font-sans select-text leading-relaxed text-slate-300">
+            {/* Simple Markdown Render-like layout */}
+            <div className="space-y-6 prose prose-invert max-w-none text-xs">
+              <pre className="bg-slate-900/50 p-5 rounded-lg border border-slate-800/60 font-mono text-xs overflow-x-auto text-indigo-300 select-text whitespace-pre-wrap leading-normal">
+                {readme}
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "jsdoc" && (
+        <div className="card-3d overflow-hidden">
+          <div className="bg-slate-900/90 px-5 py-3 border-b border-slate-800/80 flex items-center justify-between text-slate-400 font-mono text-[10px]">
+            <span>AUTOGENERATED JSDOC SIGNATURES</span>
+            <span>SOURCE ANNOTATION PREVIEW</span>
+          </div>
+          <div className="p-6 overflow-y-auto max-h-[500px] font-sans select-text leading-relaxed text-slate-300">
+            <div className="space-y-6 prose prose-invert max-w-none text-xs">
+              <pre className="bg-slate-950/80 p-5 rounded-lg border border-slate-800/60 font-mono text-xs overflow-x-auto text-emerald-400 select-text whitespace-pre-wrap leading-normal">
+                {jsdoc || "/**\n * No JSDoc comments generated yet.\n */"}
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "functions" && (
+        <div className="space-y-4">
+          {functions?.length === 0 ? (
+            <div className="card-3d p-8 text-center text-slate-500 text-xs">
+              No functions detected in this code parsing. Try checking custom modules.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {functions.map((func, i) => (
+                <div
+                  key={i}
+                  className="card-3d overflow-hidden"
+                >
+                  {/* Function Header Title */}
+                  <div className="bg-slate-950/80 px-5 py-4 border-b border-slate-800/80 flex items-center">
+                    <Terminal className="w-4 h-4 mr-2 text-indigo-400" />
+                    <h4 className="text-xs font-mono font-bold text-slate-200">
+                      {func.name}
+                    </h4>
+                  </div>
+
+                  {/* Function Description & Parameters block */}
+                  <div className="p-5 space-y-4 text-xs font-sans">
+                    <div>
+                      <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">
+                        Function Description
+                      </span>
+                      <p className="text-slate-300 leading-relaxed ml-2">
+                        {func.description}
+                      </p>
+                    </div>
+
+                    {/* Parameters schema */}
+                    {func.params && func.params.length > 0 && (
+                      <div>
+                        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-2 flex items-center">
+                          <Table className="w-3.5 h-3.5 mr-1 text-indigo-400" />
+                          Input Arguments Schema
+                        </span>
+                        <div className="overflow-x-auto border border-slate-800/60 rounded-lg">
+                          <table className="w-full text-left border-collapse text-[11px] font-mono">
+                            <thead>
+                              <tr className="bg-slate-950 text-slate-400 border-b border-slate-800">
+                                <th className="px-4 py-2.5 font-semibold text-slate-300 w-1/4">Argument</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-300 w-1/4">Type</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-300 w-2/4">Description</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-800/40 bg-slate-900/30">
+                              {func.params.map((param, index) => (
+                                <tr key={index} className="hover:bg-slate-950/20">
+                                  <td className="px-4 py-2 text-slate-200 font-semibold">{param.name}</td>
+                                  <td className="px-4 py-2 text-indigo-400">{param.type}</td>
+                                  <td className="px-4 py-2 text-slate-400 leading-relaxed">{param.desc}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Returns definition */}
+                    {func.returns && (
+                      <div className="bg-slate-950/40 p-3 rounded-lg border border-slate-800/40">
+                        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1.5 flex items-center">
+                          <CornerDownRight className="w-3.5 h-3.5 text-indigo-400 mr-1" />
+                          Returns Signature
+                        </span>
+                        <div className="ml-5 font-mono text-[11px]">
+                          <span className="text-indigo-400 font-semibold">{func.returns.type}</span>
+                          <span className="text-slate-500 mx-2">—</span>
+                          <span className="text-slate-400">{func.returns.desc}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
